@@ -1,4 +1,6 @@
-﻿using System.Text;                 // 문자열 인코딩/디코딩을 위한 네임스페이스
+﻿using System;                      // 기본 시스템 기능(예: EventArgs, 예외 처리 등)
+using System.Text;                 // 문자열 인코딩/디코딩을 위한 네임스페이스
+using System.Threading.Tasks;      // async/await 사용을 위한 네임스페이스
 using System.Windows;              // WPF 기본 Window, Application 클래스 포함
 using System.Windows.Controls;     // 버튼, 텍스트박스 등 UI 컨트롤 포함
 using System.Windows.Data;         // 데이터 바인딩 관련 기능
@@ -29,6 +31,31 @@ namespace DanawaR_Host
             // XAML에 배치된 TextBlock(이름: StatusText)에
             // 초기 메시지를 설정해주는 부분.
             // 프로그램 실행 직후 UI에 서버 상태를 보여주기 위해 사용함.
+        }
+
+        /// <summary>
+        /// 종료 명령 버튼 클릭 시 호출되는 이벤트 핸들러.
+        /// 접속 중인 모든 클라이언트에게 JSON 기반 SHUTDOWN 명령을 전송한다.
+        /// </summary>
+        private async void ShutdownButton_Click(object sender, RoutedEventArgs e)
+        {
+            // UI에 현재 상태 표시
+            StatusText.Text = "종료 명령 전송 중...";
+
+            try
+            {
+                // Server.cs에 구현된 BroadcastShutdownAsync 호출
+                await Server.BroadcastShutdownAsync();
+
+                // 전송 완료 후 상태 갱신
+                StatusText.Text = "종료 명령 전송 완료";
+            }
+            catch (Exception ex)
+            {
+                // 전송 중 오류가 난 경우 상태 및 디버그 로그 출력
+                StatusText.Text = "종료 명령 전송 실패";
+                System.Diagnostics.Debug.WriteLine("Shutdown error: " + ex.Message);
+            }
         }
     }
 }
